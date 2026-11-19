@@ -6668,7 +6668,13 @@ if (DATA.client) {
   // Set by the endpoint the first time it answers: whether this chart carries
   // written readings at all, as opposed to today simply not having one.
   var READ_ENTITLED = null;
+  // The read on screen now, for the survey's Send. Reads moved into
+  // renderRead (c540ff2) and the survey kept asking for R, which no longer
+  // existed where it runs: from 2026-08-26 Send stopped at "Sending…" on every
+  // chart and no response arrived. Found 2026-11-19 when Chris Kulish tried.
+  var SHOWN_READ = null;
   function renderRead(R, forDate) {
+    SHOWN_READ = R || null;
     var lab0 = document.getElementById('todaylab');
     var readEl = document.getElementById('todayread');
     var listEl = document.getElementById('todaylist');
@@ -6804,7 +6810,7 @@ if (DATA.client) {
       fetch('/api/chart-feedback', {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          token: tok, answer: picked, readDate: R.date,
+          token: tok, answer: picked, readDate: (SHOWN_READ && SHOWN_READ.date) || TODAY_LOCAL,
           comment: document.getElementById('qnote').value,
         }),
       }).then(function (r) { return r.json(); }).then(function (j) {
