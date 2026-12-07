@@ -627,6 +627,7 @@ export async function buildFoundationReport(args: BuildArgs): Promise<BuildResul
           { name: "VOICE", text: `# VOICE (how to write)\n\n${args.voiceMd}` },
           { name: "LIBRARY", text: libraryBlock },
         ],
+        cache_ttl: "1h",
         messages: [{ role: "user", content: userContent }],
       },
       {

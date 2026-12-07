@@ -921,6 +921,7 @@ export async function buildPlanetaryOverview(args: BuildArgs): Promise<BuildResu
           { name: "VOICE", text: `# VOICE (how to write)\n\n${args.voiceMd}` },
           { name: "LIBRARY", text: libraryBlock },
         ],
+        cache_ttl: "1h",
         messages: [{ role: "user", content: userContent }],
       },
       {

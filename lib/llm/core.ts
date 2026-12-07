@@ -50,7 +50,7 @@ export interface UsageRecord {
   cache_read_input_tokens: number;
 }
 
-export function costInCents(model: ModelId, u: UsageRecord): number {
+export function costInCents(model: ModelId, u: UsageRecord, cacheTtl?: "1h"): number {
   const p = PRICES[model];
   if (!p) throw new Error(`unknown model for pricing: ${model}`);
   // Anthropic API: input_tokens is already the non-cached input. Cache write
@@ -60,9 +60,11 @@ export function costInCents(model: ModelId, u: UsageRecord): number {
   const wrote = u.cache_creation_input_tokens / 1_000_000;
   const read = u.cache_read_input_tokens / 1_000_000;
   const out = u.output_tokens / 1_000_000;
+  // A 1-hour cache write costs 2x the input price; a 5-minute one 1.25x.
+  const writePerM = cacheTtl === "1h" ? p.inputPerM * 2 : p.cacheWritePerM;
   const dollars =
     freshIn * p.inputPerM +
-    wrote * p.cacheWritePerM +
+    wrote * writePerM +
     read * p.cacheReadPerM +
     out * p.outputPerM;
   return dollars * 100;
@@ -87,6 +89,13 @@ export interface InvokeArgs {
   // caching separately (e.g. retrieved chunks for a chart). Each becomes a
   // cache_control: ephemeral block.
   cache_blocks?: CachedBlock[];
+  // How long the cached blocks live. Default 5 minutes. "1h" costs twice the
+  // input price to write (5 minutes: 1.25x) and is for calls that run more
+  // than 5 minutes apart, so the library is written once per report rather
+  // than again after every expiry (Kaycee approved 2026-12-07; DECISIONS.md).
+  // Applies to every cached block in the call: a 1-hour entry may not follow
+  // a 5-minute one.
+  cache_ttl?: "1h";
   // User-side messages. Typically one message asking the model to generate.
   messages: { role: "user" | "assistant"; content: string }[];
   // Temperature; defaults to model-recommended (1 for Anthropic).
@@ -122,12 +131,13 @@ export async function invokeLLM(args: InvokeArgs, opts: InvokeOptions): Promise<
 
   // Build the system blocks. The static system prompt is the first cache block;
   // any cache_blocks follow.
-  const systemBlocks: Array<{ type: "text"; text: string; cache_control?: { type: "ephemeral" } }> = [];
+  const cc: { type: "ephemeral"; ttl?: "1h" } = args.cache_ttl === "1h" ? { type: "ephemeral", ttl: "1h" } : { type: "ephemeral" };
+  const systemBlocks: Array<{ type: "text"; text: string; cache_control?: { type: "ephemeral"; ttl?: "1h" } }> = [];
   if (args.system) {
-    systemBlocks.push({ type: "text", text: args.system, cache_control: { type: "ephemeral" } });
+    systemBlocks.push({ type: "text", text: args.system, cache_control: cc });
   }
   for (const cb of args.cache_blocks ?? []) {
-    systemBlocks.push({ type: "text", text: cb.text, cache_control: { type: "ephemeral" } });
+    systemBlocks.push({ type: "text", text: cb.text, cache_control: cc });
   }
 
   // We use STREAMING (`stream: true`) for two reasons:
@@ -311,7 +321,7 @@ export async function invokeLLM(args: InvokeArgs, opts: InvokeOptions): Promise<
   const text = streamResult.text;
   const usage = streamResult.usage;
 
-  const cents = costInCents(args.model, usage);
+  const cents = costInCents(args.model, usage, args.cache_ttl);
 
   const result: InvokeResult = {
     text,

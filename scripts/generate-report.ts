@@ -221,7 +221,7 @@ async function main() {
   // cents, and the ceiling is checked after the call is paid for, so every
   // first draft was bought and thrown away. Kaycee approved raising it
   // 2026-10-29. Transit and Echoes keep HARD_COST_CEILING_CENTS.
-  const ceiling = Number(process.env.REPORT_COST_CEILING_CENTS ?? 200);
+  const ceiling = Number(process.env.REPORT_COST_CEILING_CENTS ?? 250);
   const result =
     kind === "foundation"
       ? await buildFoundationReport({

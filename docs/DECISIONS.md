@@ -1556,3 +1556,13 @@ Dimitris's Foundation cost $5.68 and his Planetary Overview $5.19 ($10.87 togeth
 3. Fewer failed first drafts, so fewer full re-sends.
 
 **Until she decides:** run reports one at a time. Change nothing in the report process. Any future change that could affect what a report costs states the expected cost per report, not per call, before it is made.
+
+## 2026-12-07 — Reports cache the library for an hour; report limit $2.50
+
+Kaycee approved, 2026-12-07, after Dimitris's two reports cost $10.87 (entry above). The Foundation and Planetary Overview now send their cached blocks (system prompt, IDENTITY, VOICE, library) with a one-hour cache instead of five minutes (`cache_ttl: "1h"` in `lib/llm/core.ts`, set only by `lib/report/foundation.ts` and `lib/report/planetary.ts`). The library is written once per report instead of again after every expiry. A one-hour write costs 2x the input price ($6.00 per million tokens on Sonnet 4.6, against $3.75 for five minutes); `costInCents` now prices it that way, so the dashboard and the limit see the real figure.
+
+**Cost note:** about 330,000 library tokens per report. One write: about $1.97. Every later section reads it at $0.30 per million (about 10 cents). Dimitris's reports priced this way: Foundation about $4.15 (was $5.68), Planetary about $3.67 (was $5.19). A lucky run that never expired the five-minute cache now costs about 75 cents more; the swing is gone. The floor stays $3 to $4 a report while each call carries the whole library; sending less library is the remaining lever, not decided.
+
+**Limit:** the first call of a report now costs about $2.10, over the old $2.00 per-call limit, which is checked after payment and would have bought and discarded every first draft. `REPORT_COST_CEILING_CENTS` defaults to 250. Transit, Evening Echoes and Quickstart are unchanged (five-minute cache, their own limits).
+
+Not changed: what the reports read, prompts, checks, retries, the sync, charts. Bodygraphs: neither drawing changed.
