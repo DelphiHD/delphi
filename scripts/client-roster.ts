@@ -100,6 +100,7 @@ export const CLIENTS: Record<string, ClientBrief> = {
   lisa:     { id: "HD-037", slug: "lisa", name: "Lisa Bradshaw", birthDate: "1979-01-29", birthTime: "14:24", birthPlace: "Bountiful, Utah, United States" },
   josh:     { id: "HD-038", slug: "josh", name: "Josh Stuart", birthDate: "1982-10-30", birthTime: "14:08", birthPlace: "Orem, Utah, United States" },
   joel:     { id: "HD-039", slug: "joel", name: "Joel", birthDate: "1973-01-09", birthTime: "10:17", birthPlace: "Grand Rapids, Michigan, United States" },
+  dimitris: { id: "HD-040", slug: "dimitris", name: "Dimitris", birthDate: "1991-03-19", birthTime: "07:05", birthTimezone: "Europe/Athens", birthPlace: "Sparta, Peloponnese, Greece" },
 };
 
 /** Resolve a slug to a ClientBrief or exit with usage. */

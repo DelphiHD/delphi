@@ -1534,3 +1534,25 @@ Kaycee, 2026-11-04: "The exaltation/detriment rule is only relevant for naming f
 Kaycee mistyped a birth date on a chart made from the New chart tab and had no way to correct it, and the duplicate-name guard stopped her making it again. "Can I just have a system so I can do it myself? And fix problems/delete charts made in error without having to write you a dissertation?"
 
 Every chart on the Everyone tab now has a Fix button: name, place, date, time and birth-time accuracy, saved through the same `/api/chart/edit` the owners use (edit history kept, chart redrawn on the same link), and a Delete that asks once and then uses the portal's own delete. Both routes now accept the chart's owner OR a Delphi admin; before, only the owner. Nothing else about who can edit changed: a link holder still cannot. A name change also renames the link's record and keeps the birth-time scan; any birth-detail change still throws the scan away. The duplicate-name refusal now says where Fix and Delete are.
+
+---
+
+## 2026-12-07 — Report cost: how a $0.95 report became $5 and nobody told Kaycee
+
+Dimitris's Foundation cost $5.68 and his Planetary Overview $5.19 ($10.87 together). Kaycee, 2026-12-07: "This is a huge operational expense increase." Nothing changed between Joel's run (2026-11-04) and Dimitris's: same report code, same library. The cost had been climbing for months through changes made by agents, each defensible alone, none of which put the total cost of a report in front of her. Kaycee did not make any of these changes.
+
+**How it got here:**
+- **2026-05-29.** The Planetary engine (`ff707fc`) sends each section the person's full set of library chunks, re-sends them on every retry, and caches them for 5 minutes (Anthropic's default). Cost then: about $0.95 a chart, because the library was small. The plan's own target was under 30 cents, with retrieval capped at the top 12 chunks; the build did not cap it.
+- **August.** Validator checks were added, and a section that fails one is rewritten from scratch (`c3b6890` and earlier). Every rewrite sends the full library again.
+- **September.** The full Notion sync captured whole page bodies and all metadata (correct, and required). Each person's library material grew to roughly 290,000 to 340,000 tokens. No one rechecked report cost.
+- **2026-10-29.** Reports were failing the 80-cent per-call ceiling. The ceiling for reports was raised to $2 per call (`64c2348`) and put to Kaycee as "first calls cost about $1.14". The resulting cost per report ($2 to $6) was not stated.
+- **2026-12-07.** Dimitris's two reports were run at the same time, which may have slowed calls.
+
+**Why the cost swings with no code change:** writing the library into the prompt cache costs about $1.15 to $1.25. A reuse within 5 minutes costs about 10 cents. When a section or its retry starts more than 5 minutes after the cache was last used, the whole library is written again. Same code, same library: Josh Foundation $2.30 (2026-10-29), Joel Foundation $3.92 (2026-11-04), Dimitris Foundation $5.68 (three cache writes; four of five sections retried), Josh Planetary $1.10, Dimitris Planetary $5.19 (three cache writes; all four sections retried). Library volume per person was similar: Josh about 287,000 tokens, Joel 313,000, Dimitris 337,000.
+
+**Options, not decided (Kaycee's call; report code is locked):**
+1. One-hour cache instead of five minutes: the library is written once per report. On Dimitris's two reports, roughly $4 saved.
+2. Send less library per call. Bigger change; touches what the report reads.
+3. Fewer failed first drafts, so fewer full re-sends.
+
+**Until she decides:** run reports one at a time. Change nothing in the report process. Any future change that could affect what a report costs states the expected cost per report, not per call, before it is made.
